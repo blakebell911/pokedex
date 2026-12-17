@@ -109,7 +109,70 @@ const vs = variantsOf(c);
 return priceUsd(c, vs[0]);
 };
 const API = 'https://api.pokemontcg.io/v2/cards';
-const SELECT = 'id,name,number,rarity,supertype,set,images,tcgplayer,cardmarket';
+const SELECT = 'id,name,number,rarity,supertype,subtypes,hp,types,evolvesFrom,abilities,attacks,weaknesses,resistances,retreatCost,artist,flavorText,regulationMark,nationalPokedexNumbers,rules,set,images,tcgplayer,cardmarket';
+const TYPE_COLOR = {
+Fire: '#e3350d', Water: '#2a75bb', Grass: '#3f9d4b', Lightning: '#f5c518', Psychic: '#8a55c9',
+Fighting: '#c0612b', Darkness: '#2d3a4f', Metal: '#8a9aa8', Fairy: '#e46aa8', Dragon: '#b8942a', Colorless: '#c9c9c9',
+};
+const typeDot = (t, size = 22) => {
+const bg = TYPE_COLOR[t] ?? '#888', dark = ['Lightning', 'Colorless'].includes(t);
+return `<span title="${esc(t)}" class="inline-grid place-items-center rounded-full font-bold shrink-0" style="width:${size}px;height:${size}px;background:${bg};color:${dark ? '#1a1a1a' : '#fff'};font-size:${Math.round(size * 0.5)}px;box-shadow:0 0 0 2px rgba(255,255,255,.8)">${esc(t[0])}</span>`;
+};
+const typeChip = (t) => `<span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold" style="background:${TYPE_COLOR[t] ?? '#888'};color:${['Lightning', 'Colorless'].includes(t) ? '#1a1a1a' : '#fff'}">${esc(t)}</span>`;
+const hasDetails = (c) => c.attacks !== undefined || c.rules !== undefined || c.hp !== undefined || c.artist !== undefined;
+function detailsHtml(c) {
+const facts = [];
+if (c.supertype)
+facts.push(['Card type', [c.supertype, ...(c.subtypes ?? [])].join(' · ')]);
+if (c.hp)
+facts.push(['HP', c.hp]);
+if (c.evolvesFrom)
+facts.push(['Evolves from', c.evolvesFrom]);
+if (c.nationalPokedexNumbers?.length)
+facts.push(['Pokédex no.', c.nationalPokedexNumbers.map(x => '#' + String(x).padStart(4, '0')).join(', ')]);
+if (c.rarity)
+facts.push(['Rarity', c.rarity]);
+facts.push(['Set', `${c.set.name} (${c.set.series})`]);
+if (c.set.releaseDate)
+facts.push(['Released', new Date(c.set.releaseDate.replace(/\//g, '-') + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })]);
+facts.push(['Card number', `${c.number} of ${c.set.printedTotal}`]);
+if (c.regulationMark)
+facts.push(['Regulation mark', c.regulationMark]);
+if (c.artist)
+facts.push(['Artist', c.artist]);
+const abil = (c.abilities ?? []).map(a => `
+<div class="rounded-2xl bg-[#c8290a]/25 border-2 border-[#e3350d]/60 p-3">
+<p class="font-bold text-white"><span class="text-xs rounded-md bg-[#e3350d] px-1.5 py-0.5 mr-2 align-middle">${esc(a.type || 'Ability')}</span>${esc(a.name)}</p>
+<p class="text-sm text-slate-200 mt-1">${esc(a.text)}</p>
+</div>`).join('');
+const atk = (c.attacks ?? []).map(a => `
+<div class="rounded-2xl bg-ink/60 border border-white/10 p-3">
+<div class="flex items-center gap-3">
+<span class="flex gap-1">${(a.cost ?? []).map(t => typeDot(t)).join('') || '<span class="text-xs text-slate-500">Free</span>'}</span>
+<span class="font-bold text-white flex-1 min-w-0">${esc(a.name)}</span>
+${a.damage ? `<span class="font-display text-xl text-sun">${esc(a.damage)}</span>` : ''}
+</div>
+${a.text ? `<p class="text-sm text-slate-300 mt-1.5">${esc(a.text)}</p>` : ''}
+</div>`).join('');
+const wr = (label, list) => `<div class="rounded-xl bg-ink/50 p-2.5 text-center"><p class="text-[11px] text-slate-400">${label}</p><div class="mt-1 flex justify-center items-center gap-1.5 min-h-[24px]">${list?.length ? list.map(w => `${typeDot(w.type)}<span class="font-semibold text-white">${esc(w.value)}</span>`).join(' ') : '<span class="text-slate-500">—</span>'}</div></div>`;
+const battle = c.supertype === 'Pokémon' ? `
+<div class="grid grid-cols-3 gap-2">
+${wr('Weakness', c.weaknesses)}${wr('Resistance', c.resistances)}
+<div class="rounded-xl bg-ink/50 p-2.5 text-center"><p class="text-[11px] text-slate-400">Retreat</p><div class="mt-1 flex justify-center gap-1 min-h-[24px] items-center">${c.retreatCost?.length ? c.retreatCost.map(t => typeDot(t)).join('') : '<span class="text-slate-500">Free</span>'}</div></div>
+</div>` : '';
+const rules = (c.rules ?? []).map(r => `<p class="text-sm text-slate-300">${esc(r)}</p>`).join('');
+return `
+<div class="mt-6 grid gap-4">
+${c.types?.length || c.hp ? `<div class="flex flex-wrap items-center gap-2">${(c.types ?? []).map(typeChip).join('')}${c.hp ? `<span class="rounded-full bg-white text-ink px-3 py-1 text-sm font-bold">${esc(c.hp)} HP</span>` : ''}</div>` : ''}
+${abil || atk ? `<div><h3 class="font-display text-white mb-2">${c.supertype === 'Pokémon' ? 'Moves' : 'Effect'}</h3><div class="grid gap-2">${abil}${atk}</div></div>` : ''}
+${battle}
+${rules ? `<div class="grid gap-1.5 rounded-2xl bg-ink/50 p-3">${rules}</div>` : ''}
+${c.flavorText ? `<p class="italic text-slate-300 border-l-4 border-sun pl-3">${esc(c.flavorText)}</p>` : ''}
+<dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm rounded-2xl bg-ink/50 p-4">
+${facts.map(([k, v]) => `<div><dt class="text-slate-400 text-xs">${esc(k)}</dt><dd class="text-white font-medium">${esc(v)}</dd></div>`).join('')}
+</dl>
+</div>`;
+}
 async function apiSearch(q, pageSize = 30) {
 const url = `${API}?q=${encodeURIComponent(q)}&pageSize=${pageSize}&orderBy=-set.releaseDate&select=${SELECT}`;
 const headers = {};
@@ -199,6 +262,7 @@ return `<button data-pick="${i}" class="group text-left rounded-2xl panel border
 <div class="px-1 pt-2 pb-1">
 <p class="font-semibold leading-tight text-white truncate">${esc(c.name)}</p>
 <p class="text-xs text-slate-400 truncate">${esc(c.set.name)} · ${esc(c.number)}/${esc(c.set.printedTotal)}</p>
+<div class="mt-1 flex items-center gap-1.5 min-h-[22px]">${(c.types ?? []).map(t => typeDot(t, 18)).join('')}${c.hp ? `<span class="text-xs font-bold text-white">${esc(c.hp)} HP</span>` : ''}${c.rarity ? `<span class="text-[11px] text-slate-400 truncate">${esc(c.rarity)}</span>` : ''}</div>
 <div class="mt-1.5 flex items-center justify-between gap-2">
 <span class="text-sun font-semibold tabular-nums">${fmt(p.usd)}</span>
 <span class="text-sm font-bold rounded-full bg-sun text-ink px-3 py-1">+ Add</span>
@@ -268,7 +332,9 @@ ${owned ? `<p class="text-leaf text-sm mt-1">You own ${owned}</p>` : ''}
 <button id="dlg-save" class="btn btn-sun flex-1 text-xl min-h-[64px]">${entry ? 'Save changes' : 'Add to binder'}</button>
 ${entry ? `<button id="dlg-remove" class="btn btn-ghost !border-flame !text-flame min-h-[64px]">Remove</button>` : ''}
 </div>
-<div class="mt-6">${priceRows(c)}</div>
+<div id="dlg-details">${hasDetails(c) ? detailsHtml(c) : '<p class="mt-6 text-sm text-slate-400 animate-pulse">Loading card details…</p>'}</div>
+<h3 class="font-display text-white mt-6 mb-2">Prices</h3>
+<div>${priceRows(c)}</div>
 <p class="text-xs text-slate-500 mt-3">${updated ? 'Prices updated ' + esc(updated) + '. ' : ''}${links ? 'See listings: ' + links : ''}</p>
 </div>
 </div>`;
@@ -310,6 +376,24 @@ dlg.close();
 toast(`${c.name} removed`);
 };
 dlg.showModal();
+if (!hasDetails(c)) {
+apiSearch(`id:${c.id}`, 1).then(([full]) => {
+if (!full) {
+const d = document.getElementById('dlg-details');
+if (d)
+d.innerHTML = '';
+return;
+}
+Object.assign(c, full);
+binder.forEach(e => { if (e.card.id === c.id)
+Object.assign(e.card, full); });
+save(KEYS.binder, binder);
+const d = document.getElementById('dlg-details');
+if (d)
+d.innerHTML = detailsHtml(c);
+}).catch(() => { const d = document.getElementById('dlg-details'); if (d)
+d.innerHTML = ''; });
+}
 }
 $('card-dlg').addEventListener('click', e => {
 const t = e.target;
@@ -368,7 +452,8 @@ return `<button data-entry="${esc(e.uid)}" class="pocket relative rounded-xl p-1
 <img src="${esc(e.card.images.small)}" alt="${esc(e.card.name)}" loading="lazy" class="card-img w-full rounded-lg object-cover" />
 ${e.qty > 1 ? `<span class="absolute top-2.5 right-2.5 rounded-full bg-ink/90 text-white text-xs font-semibold px-2 py-0.5">×${e.qty}</span>` : ''}
 ${/reverse/i.test(e.variant) || /holo/i.test(e.variant) ? `<span class="absolute top-2.5 left-2.5 rounded-full bg-ink/90 text-sun text-[11px] px-1.5 py-0.5">${esc(vLabel(e.variant))}</span>` : ''}
-<span class="block mt-1 text-center text-[13px] font-semibold text-sun tabular-nums">${fmt(p == null ? null : p * e.qty)}</span>
+<span class="block mt-1 px-0.5 text-[12px] leading-tight text-white font-semibold truncate">${esc(e.card.name)}</span>
+<span class="flex items-center justify-between gap-1 px-0.5"><span class="text-[10px] text-slate-400 truncate">${esc(e.card.number)}/${esc(e.card.set.printedTotal)}${e.card.hp ? ' · ' + esc(e.card.hp) + ' HP' : ''}</span><span class="text-[13px] font-semibold text-sun tabular-nums shrink-0">${fmt(p == null ? null : p * e.qty)}</span></span>
 </button>`;
 }).join('')}
 ${Array.from({ length: 9 - pg.length }, () => `<div class="pocket rounded-xl border border-white/5 card-img"></div>`).join('')}
@@ -435,7 +520,7 @@ toast('Could not reach the price service — try again in a minute');
 }
 finally {
 btn.disabled = false;
-btn.textContent = 'Refresh prices';
+btn.textContent = '↻ Refresh prices';
 }
 }
 let stream = null;
