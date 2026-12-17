@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Pokémon Card Binder</title>
+<meta name="description" content="Scan Pokémon cards with your camera, add them to your binder and see what they're worth." />
+<meta name="theme-color" content="#c8290a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: { ink: '#0b1428', binder: '#13234a', pocket: '#1c3064', line: '#2b4383', sun: '#ffcb05', flame: '#e3350d', poke: '#2a75bb', royal: '#3b4cca', leaf: '#3ecf8e' },
+fontFamily: { display: ['Bungee', 'system-ui', 'sans-serif'], body: ['Lexend', 'system-ui', 'sans-serif'] }
+}
+}
+};
+</script>
+<style>
+body {
+padding-bottom: calc(96px + env(safe-area-inset-bottom));
+background-color: #0b1428;
+background-image:
+radial-gradient(900px 600px at 105% -10%, rgba(255, 203, 5, .28), transparent 60%),
+radial-gradient(800px 700px at -15% 35%, rgba(227, 53, 13, .32), transparent 60%),
+radial-gradient(900px 700px at 110% 95%, rgba(42, 117, 187, .45), transparent 60%),
+url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27220%27 height=%27220%27 viewBox=%270 0 220 220%27%3E %3Cg fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.07%27 stroke-width=%272%27%3E %3Crect x=%27150%27 y=%2718%27 width=%2734%27 height=%2748%27 rx=%275%27 transform=%27rotate%2814 167 42%29%27/%3E %3Crect x=%2722%27 y=%27150%27 width=%2734%27 height=%2748%27 rx=%275%27 transform=%27rotate%28-12 39 174%29%27/%3E%3C/g%3E %3Cpath d=%27M40 20c8 10 14 16 14 26a14 14 0 0 1-28 0c0-6 3-10 6-13 0 5 2 8 5 8-2-8 0-15 3-21z%27 fill=%27%23ff5a3c%27 fill-opacity=%27.30%27/%3E %3Cpath d=%27M120 70c9 12 15 19 15 27a15 15 0 0 1-30 0c0-8 6-15 15-27z%27 fill=%27%234da3ff%27 fill-opacity=%27.30%27/%3E %3Cpath d=%27M180 120c-20 0-34 12-34 32 0 6 2 10 4 12 4-10 12-18 24-22-10 6-16 14-18 24 18 2 30-14 24-46z%27 fill=%27%234fd67a%27 fill-opacity=%27.28%27/%3E %3Cpath d=%27M90 140l-14 26h12l-8 22 22-30h-12l10-18z%27 fill=%27%23ffcb05%27 fill-opacity=%27.34%27/%3E %3Cpath d=%27M200 190l3 8 8 3-8 3-3 8-3-8-8-3 8-3z%27 fill=%27%23fff%27 fill-opacity=%27.25%27/%3E %3Cpath d=%27M80 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z%27 fill=%27%23ffcb05%27 fill-opacity=%27.35%27/%3E %3Cpath d=%27M20 95l2 5 5 2-5 2-2 5-2-5-5-2 5-2z%27 fill=%27%23fff%27 fill-opacity=%27.2%27/%3E %3C/svg%3E"),
+linear-gradient(180deg, #0e1a38 0%, #0b1428 60%, #101a3a 100%);
+background-size: auto, auto, auto, 220px 220px, auto;
+background-attachment: fixed;
+}
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 56px; padding: 0 1.4rem; border-radius: 16px; font-weight: 700; font-size: 1.08rem; transition: transform .1s, filter .15s; box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.3); }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.btn-sun { background: #ffcb05; color: #0b1428; }
+.btn-flame { background: #e3350d; color: #fff; }
+.btn-blue { background: #2a75bb; color: #fff; }
+.btn-white { background: #fff; color: #0b1428; }
+.btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 2px solid rgba(255,255,255,.55); }
+.panel { background: rgba(19, 35, 74, .78); backdrop-filter: blur(6px); }
+.dex { background: linear-gradient(180deg, #ef4422, #c8290a); box-shadow: inset 0 -6px 0 rgba(0,0,0,.25), 0 6px 20px rgba(0,0,0,.35); }
+.lens { background: radial-gradient(circle at 35% 30%, #bfe6ff 0 18%, #34a7ff 30%, #0a5dbb 70%); box-shadow: 0 0 0 4px #fff, 0 0 0 6px #1a1a1a, 0 0 18px #49b7ff; }
+.led { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px #1a1a1a; }
+.logo { color: #ffcb05; -webkit-text-stroke: 1.5px #2a5aa8; paint-order: stroke fill; text-shadow: 0 3px 0 #2a5aa8; letter-spacing: .02em; }
+.type { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+.guide { aspect-ratio: 63 / 88; }
+.corner { position: absolute; width: 28px; height: 28px; border-color: #ffcb05; }
+.scanline { animation: scan 2.2s ease-in-out infinite; }
+@keyframes scan { 0%,100% { top: 6%; } 50% { top: 92%; } }
+.pocket { background: linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 40%, rgba(255,255,255,.06)); }
+.card-img { aspect-ratio: 63 / 88; }
+dialog::backdrop { background: rgba(5, 10, 25, .75); backdrop-filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="min-h-full bg-ink text-slate-100 font-body antialiased">
+<!-- Header -->
+<header class="dex sticky top-0 z-30" style="padding-top: env(safe-area-inset-top)">
+<div class="max-w-6xl mx-auto px-4 h-[76px] flex items-center justify-between gap-3">
+<a href="#scan" class="flex items-center gap-3 min-w-0">
+<span class="lens w-11 h-11 rounded-full shrink-0" aria-hidden="true"></span>
+<span class="hidden sm:flex gap-1.5" aria-hidden="true"><span class="led bg-[#ff3b3b]"></span><span class="led bg-[#ffcb05]"></span><span class="led bg-[#4fd67a]"></span></span>
+<span class="leading-none min-w-0">
+<span class="logo font-display text-[22px] sm:text-[28px] block truncate">Pokémon</span>
+<span class="font-display text-[12px] sm:text-[13px] text-white/95 tracking-wider">Card Binder</span>
+</span>
+</a>
+<a href="#binder" class="flex items-center gap-2 rounded-2xl bg-ink/85 border-2 border-sun px-3.5 py-2 shadow-lg">
+<span class="leading-tight text-right"><span class="block text-white/80 text-[11px] sm:text-xs font-semibold">Collection total</span><strong id="hdr-total" class="text-sun tabular-nums text-lg sm:text-xl">£0.00</strong></span>
+</a>
+</div>
+</header>
+<main class="max-w-6xl mx-auto px-4">
+<!-- SCAN -->
+<section id="view-scan" data-view="scan" class="py-6 grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+<div>
+<div class="flex gap-3 mt-1 mb-1" aria-hidden="true">
+<span class="type bg-[#e3350d]"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.5 1 4 2.5 4-1-4 0-7.5 1.5-10.5z"/></svg></span>
+<span class="type bg-[#2a75bb]"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2c5 6.5 8 10.5 8 14a8 8 0 0 1-16 0c0-3.5 3-7.5 8-14z"/></svg></span>
+<span class="type bg-[#3f9d4b]"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M20 3C9 3 4 8 4 15c0 2 .6 3.5 1.4 4.6C7 15 10.5 11.5 15 10c-4 2.6-6.6 6-7.6 10 8.6 1 13.6-6 12.6-17z"/></svg></span>
+<span class="type bg-[#f5c518]"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1a1a1a"><path d="M14 2 5 14h6l-2 8 10-13h-6z"/></svg></span>
+<span class="type bg-[#8a55c9]"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/></svg></span>
+</div>
+<h1 class="font-display text-3xl text-white leading-tight">Scan a card</h1>
+<p class="text-slate-400 text-sm mt-1">Line the card up inside the frame, hold steady and tap the button. Good light helps a lot.</p>
+<div id="cam-wrap" class="relative mt-4 aspect-[3/4] w-full rounded-3xl overflow-hidden bg-binder border-[6px] border-[#e3350d] shadow-2xl ring-4 ring-white/80">
+<video id="video" class="absolute inset-0 w-full h-full object-cover" playsinline muted></video>
+<div id="cam-placeholder" class="absolute inset-0 grid place-items-center text-center p-6">
+<div>
+<p class="text-slate-300 mb-4">Camera is off</p>
+<button id="btn-cam" class="btn btn-sun text-xl px-8 min-h-[64px]">📷 Start camera</button>
+</div>
+</div>
+<div id="guide" class="guide absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[72%] pointer-events-none hidden">
+<span class="corner top-0 left-0 border-t-4 border-l-4 rounded-tl-xl"></span>
+<span class="corner top-0 right-0 border-t-4 border-r-4 rounded-tr-xl"></span>
+<span class="corner bottom-0 left-0 border-b-4 border-l-4 rounded-bl-xl"></span>
+<span class="corner bottom-0 right-0 border-b-4 border-r-4 rounded-br-xl"></span>
+<span id="scanline" class="absolute left-2 right-2 h-0.5 bg-sun/80 shadow-[0_0_12px_#ffcb05] hidden scanline"></span>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-3">
+<button id="btn-capture" disabled class="btn btn-flame flex-1 text-xl min-h-[64px]">Scan card</button>
+<label class="btn btn-white cursor-pointer min-h-[64px] focus-within:outline focus-within:outline-4 focus-within:outline-sun">
+<span>Upload photo</span>
+<input id="file" type="file" accept="image/*" capture="environment" class="sr-only" />
+</label>
+</div>
+<p id="scan-status" class="mt-3 text-sm text-slate-400 min-h-[1.25rem]" aria-live="polite"></p>
+</div>
+<div>
+<form id="detected" class="panel rounded-2xl border-2 border-line p-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px_auto] items-end">
+<label class="grid gap-1 text-sm">
+<span class="text-slate-400">Card name</span>
+<input id="f-name" autocomplete="off" placeholder="e.g. Charizard ex" class="rounded-lg bg-ink border border-line px-4 py-3.5 text-lg focus:outline-none focus:ring-4 ring-sun" />
+</label>
+<label class="grid gap-1 text-sm">
+<span class="text-slate-400">Number</span>
+<input id="f-number" autocomplete="off" placeholder="e.g. 199/165" class="rounded-lg bg-ink border border-line px-4 py-3.5 text-lg focus:outline-none focus:ring-4 ring-sun" />
+</label>
+<button class="btn btn-sun">Find card</button>
+<p class="sm:col-span-3 text-xs text-slate-500">The scanner fills these in. Fix anything it misread, then tap Find card. Number alone (like 25/102) is often enough.</p>
+</form>
+<div class="mt-5 flex items-baseline justify-between">
+<h2 class="font-display text-xl text-white">Matches</h2>
+<span id="match-count" class="text-sm text-slate-400"></span>
+</div>
+<div id="scan-results" class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+<p class="col-span-full text-slate-500 text-sm">Scan a card and the closest matches show up here, with prices. Tap one to add it.</p>
+</div>
+</div>
+</section>
+<!-- SEARCH -->
+<section id="view-search" data-view="search" class="py-6 hidden">
+<h1 class="font-display text-3xl text-white">Search cards</h1>
+<form id="search-form" class="mt-4 flex gap-2">
+<input id="q" type="search" autocomplete="off" placeholder="Card name, e.g. Umbreon VMAX" class="flex-1 rounded-xl bg-binder border border-line px-4 py-3.5 text-lg focus:outline-none focus:ring-4 ring-sun" />
+<button class="btn btn-sun">Search</button>
+</form>
+<div id="search-results" class="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+</section>
+<!-- BINDER -->
+<section id="view-binder" data-view="binder" class="py-6 hidden">
+<div class="rounded-3xl bg-gradient-to-br from-[#c8290a] via-[#a3220b] to-[#2a75bb] border-4 border-sun shadow-2xl p-5 sm:p-7">
+<p class="text-white/90 font-semibold">Whole collection is worth</p>
+<p id="bnd-total" class="logo font-display text-5xl sm:text-6xl tabular-nums mt-1">£0.00</p>
+<div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+<span><strong id="bnd-cards" class="text-white text-lg">0</strong> <span class="text-white/80">cards</span></span>
+<span><strong id="bnd-unique" class="text-white text-lg">0</strong> <span class="text-white/80">unique</span></span>
+<span><strong id="bnd-avg" class="text-white text-lg">–</strong> <span class="text-white/80">average per card</span></span>
+<span class="text-white/80">Top card: <strong id="bnd-top" class="text-white">–</strong></span>
+</div>
+<p id="bnd-updated" class="mt-3 text-xs text-white/75"></p>
+</div>
+<div id="bnd-breakdown" class="mt-5 grid gap-5 md:grid-cols-2 hidden">
+<div class="panel rounded-3xl border-2 border-line p-5">
+<h2 class="font-display text-lg text-white">Value by set</h2>
+<div id="bnd-sets" class="mt-3 grid gap-3"></div>
+</div>
+<div class="panel rounded-3xl border-2 border-line p-5">
+<h2 class="font-display text-lg text-white">Top 5 most valuable</h2>
+<ol id="bnd-top5" class="mt-3 grid gap-2"></ol>
+</div>
+</div>
+<div class="mt-5 flex flex-wrap gap-2 items-center">
+<input id="bnd-filter" type="search" placeholder="Filter binder" class="flex-1 min-w-[160px] rounded-xl bg-binder border border-line px-4 py-3.5 text-lg focus:outline-none focus:ring-4 ring-sun" />
+<select id="bnd-sort" class="rounded-xl bg-binder border border-line px-4 py-3.5 text-lg focus:outline-none focus:ring-4 ring-sun">
+<option value="value">Most valuable</option>
+<option value="recent">Recently added</option>
+<option value="name">Name A–Z</option>
+<option value="set">By set</option>
+</select>
+<button id="btn-refresh" class="btn btn-white">↻ Refresh prices</button>
+<button id="btn-settings" class="btn btn-ghost">⚙ Settings</button>
+</div>
+<div id="binder-pages" class="mt-5 grid gap-6 md:grid-cols-2"></div>
+</section>
+</main>
+<!-- Bottom nav -->
+<nav class="fixed bottom-0 inset-x-0 z-30 bg-ink/95 backdrop-blur border-t-2 border-sun/40" style="padding-bottom: env(safe-area-inset-bottom)">
+<div class="max-w-md mx-auto grid grid-cols-3">
+<a href="#scan" data-tab="scan" class="tab py-3 text-center text-base font-semibold">
+<svg class="mx-auto mb-0.5" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="6" width="8" height="12" rx="1"/></svg>
+Scan
+</a>
+<a href="#search" data-tab="search" class="tab py-3 text-center text-base font-semibold">
+<svg class="mx-auto mb-0.5" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+Search
+</a>
+<a href="#binder" data-tab="binder" class="tab py-3 text-center text-base font-semibold">
+<svg class="mx-auto mb-0.5" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M13 8h4M13 12h4"/></svg>
+Binder
+</a>
+</div>
+</nav>
+<!-- Card modal -->
+<dialog id="card-dlg" class="w-[min(760px,94vw)] max-h-[92vh] rounded-3xl bg-binder text-slate-100 border border-line p-0 overflow-y-auto">
+<div id="card-dlg-body"></div>
+</dialog>
+<!-- Settings modal -->
+<dialog id="settings-dlg" class="w-[min(520px,94vw)] rounded-3xl bg-binder text-slate-100 border border-line p-0">
+<form id="settings-form" method="dialog" class="p-6 grid gap-4">
+<h2 class="font-display text-xl text-sun">Settings</h2>
+<label class="grid gap-1 text-sm">
+<span class="text-slate-300">Show prices in</span>
+<select id="s-currency" class="rounded-lg bg-ink border border-line px-3 py-2.5 text-base">
+<option value="GBP">£ GBP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option>
+</select>
+</label>
+<label class="grid gap-1 text-sm">
+<span class="text-slate-300">Price source</span>
+<select id="s-source" class="rounded-lg bg-ink border border-line px-3 py-2.5 text-base">
+<option value="cardmarket">Cardmarket trend (UK/Europe market)</option>
+<option value="tcgplayer">TCGplayer market (US market)</option>
+</select>
+</label>
+<label class="grid gap-1 text-sm">
+<span class="text-slate-300">Pokémon TCG API key <span class="text-slate-500">(optional, raises the daily limit)</span></span>
+<input id="s-key" autocomplete="off" placeholder="Free from dev.pokemontcg.io" class="rounded-lg bg-ink border border-line px-3 py-2.5 text-base" />
+</label>
+<div class="border-t border-line pt-4 grid gap-2">
+<p class="text-sm text-slate-300">Back up or move your binder</p>
+<div class="flex flex-wrap gap-2">
+<button type="button" id="btn-export" class="btn btn-ghost">Download backup</button>
+<label class="btn btn-ghost cursor-pointer">Restore backup<input id="import-file" type="file" accept="application/json" class="sr-only" /></label>
+<button type="button" id="btn-clear" class="btn btn-ghost !border-flame !text-flame">Empty binder</button>
+</div>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button value="cancel" class="btn btn-ghost">Cancel</button>
+<button value="save" class="btn btn-sun">Save</button>
+</div>
+</form>
+</dialog>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 rounded-full bg-white text-ink px-4 py-2 font-medium shadow-xl opacity-0 pointer-events-none transition-opacity"></div>
+<canvas id="work" class="hidden"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
